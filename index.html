@@ -106,6 +106,9 @@ h2{font-family:var(--f-display);font-weight:900;color:var(--ink-head);font-size:
 .foot{text-align:center;font-size:12px;color:var(--gold-soft);opacity:.85;margin-top:8px}
 .loading{font-size:12px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink-head);color:var(--paper);padding:8px 16px;border-radius:999px;font-size:13px;z-index:9;border:1px solid var(--gold);max-width:90vw;text-align:center}
+.overlay{position:fixed;inset:0;background:rgba(8,18,12,.72);z-index:20;display:flex;align-items:center;justify-content:center;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.overlay .card{max-width:420px;width:100%;margin:0}
 @media (prefers-reduced-motion:no-preference){.btn,.step button{transition:background .15s}}
 </style>
 </head>
@@ -268,6 +271,16 @@ h2{font-family:var(--f-display);font-weight:900;color:var(--ink-head);font-size:
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="overlay" id="dup" hidden role="dialog" aria-modal="true" aria-labelledby="dup-title">
+  <div class="card">
+    <h2 id="dup-title">剛剛已經下過一樣的訂單</h2>
+    <p class="hint" id="dup-text"></p>
+    <div class="row">
+      <button type="button" class="btn" id="dup-view">查看那筆訂單</button>
+      <button type="button" class="btn ghost" id="dup-again">我要再訂一筆</button>
+    </div>
+  </div>
+</div>
 
 <script>
 /* ===== 設定：部署 Apps Script 後，把網址貼在這裡 ===== */
@@ -319,6 +332,8 @@ const mock = {
   post(b){
     const d=this.db();
     if(b.action==="create"){
+      const same=d.orders.find(o=>!b.force&&o.phone===b.phone&&o.name===b.name&&JSON.stringify(o.items)===JSON.stringify(b.items));
+      if(same) return {ok:false,dup:{no:same.no,total:same.total,minutes:1}};
       const n=b.items.reduce((a,i)=>a+i.qty,0);const ship=shippingFee(n,b.region);
       const t=new Date();const pre="AG"+String(t.getMonth()+1).padStart(2,"0")+String(t.getDate()).padStart(2,"0")+"-";
       const seq=d.orders.filter(o=>o.no.startsWith(pre)).length+1;
@@ -410,7 +425,7 @@ function update(){
   $("submit").disabled=n===0;
   saveDraft();
 }
-function saveDraft(){store.set("agm-draft",{qty,region:region(),name:$("f-name").value,phone:$("f-phone").value,addr:$("f-addr").value,note:$("f-note").value});}
+function saveDraft(){pendingToken=null;store.set("agm-draft",{qty,region:region(),name:$("f-name").value,phone:$("f-phone").value,addr:$("f-addr").value,note:$("f-note").value});}
 function loadDraft(){const d=store.get("agm-draft");if(!d)return;
   Object.assign(qty,d.qty||{});if(d.region==="離島")$("r-island").checked=true;
   ["name","phone","addr","note"].forEach(k=>{if(d[k])$("f-"+k).value=d[k];});}
@@ -434,25 +449,39 @@ async function loadMenu(){
 }
 
 let currentOrder=null;
-$("submit").addEventListener("click",async()=>{
+let pendingToken=null;
+const newToken=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+async function submitOrder(force){
   if(!validate()){const e=document.querySelector("#form .err:not(:empty)");e&&e.previousElementSibling.focus();toast("收件資料還沒填完整");return;}
   const btn=$("submit");busy(btn,true,"送出中…");
+  pendingToken=pendingToken||newToken();
   try{
-    const r=await apiPost({action:"create",name:$("f-name").value.trim(),phone:$("f-phone").value.replace(/\D/g,""),
+    const r=await apiPost({action:"create",token:pendingToken,force:!!force,name:$("f-name").value.trim(),phone:$("f-phone").value.replace(/\D/g,""),
       addr:$("f-addr").value.trim(),note:$("f-note").value.trim(),region:region(),website:$("f-website").value,
       items:FLAVORS.filter(f=>qty[f.name]>0).map(f=>({name:f.name,qty:qty[f.name]}))});
+    if(r&&r.dup){
+      $("dup-text").textContent=`收件人、地址和品項都跟 ${r.dup.minutes} 分鐘前的訂單 ${r.dup.no}（應付 ${fmt(r.dup.total)} 元）一樣。如果只是要確認那筆有沒有成功，按「查看那筆訂單」；如果真的要再買一份，按「我要再訂一筆」。`;
+      $("dup").dataset.no=r.dup.no;$("dup").hidden=false;$("dup-view").focus();
+      return;
+    }
     if(!r||!r.ok){
       toast((r&&r.error)||"送出失敗，請稍後再試");
       if(r&&r.soldOut){FLAVORS.forEach(f=>{if(r.soldOut.includes(f.name))f.available=false;});renderList();}
       return;
     }
+    pendingToken=null;
     currentOrder={...r.order,phone:$("f-phone").value.replace(/\D/g,"")};
     store.set("agm-last",{no:currentOrder.no,phone:currentOrder.phone});
     FLAVORS.forEach(f=>qty[f.name]=0);$("f-note").value="";update();
     showPay();location.hash="#pay";
-  }catch(e){toast("網路不穩，請再按一次送出");}
+  }catch(e){toast("網路不穩，請再按一次送出（不會重複下單）");}
   finally{busy(btn,false);}
-});
+}
+$("submit").addEventListener("click",()=>submitOrder(false));
+$("dup-again").addEventListener("click",()=>{$("dup").hidden=true;pendingToken=newToken();submitOrder(true);});
+$("dup-view").addEventListener("click",()=>{$("dup").hidden=true;$("t-no").value=$("dup").dataset.no||"";$("t-phone").value=$("f-phone").value.replace(/\D/g,"");location.hash="#track";setTimeout(lookup,50);});
+$("dup").addEventListener("click",e=>{if(e.target.id==="dup")$("dup").hidden=true;});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("dup").hidden=true;});
 
 function showPay(){
   const o=currentOrder;
