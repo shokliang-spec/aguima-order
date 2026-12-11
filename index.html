@@ -57,6 +57,13 @@ h2{font-family:var(--f-display);font-weight:900;color:var(--ink-head);font-size:
 .step button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
 .step output{width:30px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.seg.seg3{grid-template-columns:1fr 1fr 1fr}
+.seg label small{display:block;font-weight:500;font-size:11px;opacity:.8}
+.field select{font:inherit;font-size:16px;color:var(--ink);background:#FFFBF0;border:1px solid #CDB27A;border-radius:6px;padding:10px 12px;width:100%}
+.field select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.sub-h{font-family:var(--f-display);font-weight:900;color:var(--ink-head);font-size:16px;margin:18px 0 8px;padding-top:14px;border-top:1px dashed var(--gold)}
+.infoline{font-size:14px;font-weight:700;color:var(--ink-head);background:#FFF6DF;border:1px solid #E6CF95;border-radius:6px;padding:8px 10px;margin:8px 0 0}
+.rate .sec{grid-column:1/-1;font-weight:700;color:var(--ink-head);margin-top:8px;border-top:1px dashed rgba(199,154,62,.6);padding-top:6px}
 .seg label{position:relative;border:1px solid var(--gold);border-radius:6px;padding:10px;text-align:center;cursor:pointer;font-weight:700;color:var(--ink-head);background:#FBF4E2}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label:has(input:checked){background:var(--ink-head);border-color:var(--ink-head);color:var(--paper)}
@@ -132,12 +139,20 @@ h2{font-family:var(--f-display);font-weight:900;color:var(--ink-head);font-size:
       <h2>價格與運費</h2>
       <div class="rate">
         <span>單瓶（1300ml）</span><b>130 元</b>
-        <span>本島 1～6 瓶</span><span>運費 200 元</span>
-        <span>本島 7～11 瓶</span><span>運費 290 元</span>
+        <span class="sec">🏮 夜市自取</span>
+        <span>2 瓶</span><b>250 元</b>
+        <span>運費</span><span>免運費</span>
+        <span class="sec">🛵 台南外送（6 瓶起送）</span>
+        <span>中西、北、東、南、安平區</span><span>外送費 100 元</span>
+        <span>永康、安南、仁德、歸仁區</span><span>外送費 200 元</span>
+        <span>滿 12 瓶</span><b>免外送費</b>
+        <span class="sec">📦 黑貓冷凍宅配（全台）</span>
+        <span>1～6 瓶</span><span>運費 200 元</span>
+        <span>7～11 瓶</span><span>運費 290 元</span>
         <span>滿 12 瓶</span><b>免運費</b>
         <span>離島</span><span>每箱 400 元，滿 12 瓶每箱補 110 元</span>
       </div>
-      <p class="hint" style="margin:10px 0 0">每箱最多 12 瓶，口味可任意混搭。</p>
+      <p class="hint" style="margin:10px 0 0">口味可任意混搭。</p>
     </div>
 
     <div class="card">
@@ -147,15 +162,49 @@ h2{font-family:var(--f-display);font-weight:900;color:var(--ink-head);font-size:
     </div>
 
     <form class="card" id="form" novalidate>
-      <h2>收件資料</h2>
-      <div class="seg" role="radiogroup" aria-label="配送地區">
-        <label><input type="radio" name="region" id="r-main" value="本島" checked>台灣本島</label>
-        <label><input type="radio" name="region" id="r-island" value="離島">離島</label>
+      <h2>取貨方式</h2>
+      <div class="seg seg3" role="radiogroup" aria-label="取貨方式">
+        <label><input type="radio" name="method" id="m-pick-r" value="自取">夜市自取<small>2 瓶 250</small></label>
+        <label><input type="radio" name="method" id="m-deliv-r" value="外送">台南外送<small>6 瓶起送</small></label>
+        <label><input type="radio" name="method" id="m-home-r" value="宅配" checked>冷凍宅配<small>全台</small></label>
       </div>
-      <div class="field"><label for="f-name">收件人姓名</label><input id="f-name" autocomplete="name" placeholder="例：王小明" maxlength="40"><span class="err" id="e-name"></span></div>
+
+      <div id="m-home">
+        <div class="seg" role="radiogroup" aria-label="配送地區">
+          <label><input type="radio" name="region" id="r-main" value="本島" checked>台灣本島</label>
+          <label><input type="radio" name="region" id="r-island" value="離島">離島</label>
+        </div>
+      </div>
+
+      <div id="m-deliv" hidden>
+        <div class="field"><label for="f-district">外送區域（台南市）</label>
+          <select id="f-district">
+            <option value="">請選擇區域</option>
+            <option value="中西區">中西區（外送費 100）</option><option value="北區">北區（外送費 100）</option>
+            <option value="東區">東區（外送費 100）</option><option value="南區">南區（外送費 100）</option>
+            <option value="安平區">安平區（外送費 100）</option>
+            <option value="永康區">永康區（外送費 200）</option><option value="安南區">安南區（外送費 200）</option>
+            <option value="仁德區">仁德區（外送費 200）</option><option value="歸仁區">歸仁區（外送費 200）</option>
+          </select><span class="err" id="e-district"></span></div>
+        <div class="field"><label for="f-ddate">希望外送日期</label><select id="f-ddate"></select><span class="err" id="e-ddate"></span></div>
+        <div class="field"><label for="f-slot">希望時段</label><select id="f-slot"></select></div>
+        <p class="hint">平日下午～晚上、假日下午 5 點前外送。實際送達時間依備貨狀況，阿桂嬤會再跟你確認。其他區域請選冷凍宅配。</p>
+      </div>
+
+      <div id="m-pick" hidden>
+        <div class="field"><label for="f-pick">取貨日期和夜市</label><select id="f-pick"></select><span class="err" id="e-pick"></span></div>
+        <div class="seg" role="radiogroup" aria-label="付款方式">
+          <label><input type="radio" name="pay" id="p-transfer" value="匯款" checked>先匯款</label>
+          <label><input type="radio" name="pay" id="p-cash" value="現場付">現場付款</label>
+        </div>
+        <p class="hint">取貨時到阿桂嬤攤位，報訂單編號或姓名就可以。</p>
+      </div>
+
+      <div class="sub-h" id="contact-h">收件資料</div>
+      <div class="field"><label for="f-name" id="l-name">收件人姓名</label><input id="f-name" autocomplete="name" placeholder="例：王小明" maxlength="40"><span class="err" id="e-name"></span></div>
       <div class="field"><label for="f-phone">手機號碼（查詢訂單會用到）</label><input id="f-phone" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx" maxlength="12"><span class="err" id="e-phone"></span></div>
-      <div class="field"><label for="f-addr">收件地址</label><input id="f-addr" autocomplete="street-address" placeholder="縣市＋區＋路＋號＋樓" maxlength="120"><span class="err" id="e-addr"></span></div>
-      <div class="field"><label for="f-note">備註（選填）</label><textarea id="f-note" rows="2" maxlength="200" placeholder="希望到貨日、管理室代收…"></textarea></div>
+      <div class="field" id="addr-field"><label for="f-addr">收件地址</label><input id="f-addr" autocomplete="street-address" placeholder="縣市＋區＋路＋號＋樓" maxlength="120"><span class="err" id="e-addr"></span></div>
+      <div class="field"><label for="f-note">備註（選填）</label><textarea id="f-note" rows="2" maxlength="200" placeholder="希望到貨時間、管理室代收…"></textarea></div>
       <div class="hp" aria-hidden="true"><label for="f-website">網站</label><input id="f-website" tabindex="-1" autocomplete="off"></div>
     </form>
 
@@ -172,10 +221,16 @@ h2{font-family:var(--f-display);font-weight:900;color:var(--ink-head);font-size:
       <h2>訂單成立</h2>
       <p class="hint">請記下訂單編號，查詢訂單時要用到。</p>
       <div class="ono" id="p-no"></div>
+      <p class="infoline" id="p-method"></p>
       <table class="receipt" id="p-receipt"></table>
     </div>
 
-    <div class="card">
+    <div class="card" id="p-cash-card" hidden>
+      <h2>現場付款</h2>
+      <p class="hint" style="margin:0" id="p-cash-text"></p>
+    </div>
+
+    <div class="card" id="p-bank-card">
       <h2>① 匯款</h2>
       <p class="hint">請匯入以下帳戶，金額要和訂單一致。</p>
       <dl class="bank">
@@ -195,10 +250,10 @@ h2{font-family:var(--f-display);font-weight:900;color:var(--ink-head);font-size:
     </div>
 
     <div class="card">
-      <h2>③ 等待出貨</h2>
-      <p class="hint">對帳完成後約 4 個工作天出貨。</p>
+      <h2 id="p-next-h">③ 等待出貨</h2>
+      <p class="hint" id="p-next-text">對帳完成後約 4 個工作天出貨。</p>
       <a class="btn line wide" id="p-linebind" href="#" target="_blank" rel="noopener">用 LINE 接收出貨通知</a>
-      <p class="hint" style="margin:10px 0 0">按下去會打開阿桂嬤的 LINE，訊息已經幫你填好，<b>直接按傳送</b>就完成綁定。出貨時阿桂嬤會在 LINE 傳黑貓單號給你。</p>
+      <p class="hint" style="margin:10px 0 0" id="p-line-hint">按下去會打開阿桂嬤的 LINE，訊息已經幫你填好，<b>直接按傳送</b>就完成綁定。出貨時阿桂嬤會在 LINE 傳黑貓單號給你。</p>
     </div>
     <div class="row" style="justify-content:center"><a class="btn line" href="https://lin.ee/wG55dK5" target="_blank" rel="noopener">有問題問阿桂嬤（LINE）</a></div>
   </section>
@@ -317,6 +372,31 @@ function shippingFee(n, region){
   return n<=6 ? 200 : 290;
 }
 
+const PICKUP_PAIR=250, DELIVERY_MIN=6, DELIVERY_FREE=12, LEAD_DAYS=1, BOOK_DAYS=21;
+const DELIVERY_FEES={"中西區":100,"北區":100,"東區":100,"南區":100,"安平區":100,"永康區":200,"安南區":200,"仁德區":200,"歸仁區":200};
+const PICKUP_SCHEDULE={2:["小北"],4:["花園","新永華"],5:["小北","花園"],6:["花園"],0:["花園","新永華"]};
+const WD="日一二三四五六";
+const pickupPrice=n=>Math.floor(n/2)*PICKUP_PAIR+(n%2)*PRICE;
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const ymdText=s=>{const d=new Date(s+"T00:00");return isNaN(d)?"":`${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`;};
+// 依取貨方式算錢：回傳 {sub, listSub, discount, ship, total, shipLabel, block}
+function priceFor(n,o){
+  const listSub=n*PRICE;
+  if(o.method==="自取"){const sub=pickupPrice(n);return {sub,listSub,discount:listSub-sub,ship:0,total:sub,shipLabel:""};}
+  if(o.method==="外送"){
+    const fee=DELIVERY_FEES[o.district];const ship=fee==null?0:(n>=DELIVERY_FREE?0:fee);
+    return {sub:listSub,listSub,discount:0,ship,total:listSub+ship,shipLabel:"外送費"+(o.district?"（台南市"+o.district+"）":""),
+      block:n<DELIVERY_MIN?`外送 ${DELIVERY_MIN} 瓶起送，再加 ${DELIVERY_MIN-n} 瓶，或改選夜市自取／宅配`:""};
+  }
+  const ship=shippingFee(n,o.region);
+  return {sub:listSub,listSub,discount:0,ship,total:listSub+ship,shipLabel:"運費（"+(o.region||"本島")+"）"};
+}
+function methodText(o){
+  if(o.method==="外送")return `🛵 台南外送｜${o.region||("台南市"+(o.district||""))}｜${ymdText(o.date)} ${o.slot||""}`;
+  if(o.method==="自取")return `🏮 夜市自取｜${o.region||((o.market||"")+"夜市")}｜${ymdText(o.date)}｜${o.pay==="現場付"?"現場付款":"先匯款"}`;
+  return `📦 冷凍宅配｜${o.region||"本島"}`;
+}
+
 /* ---------- API（示範模式用本機模擬） ---------- */
 const mock = {
   db(){return store.get("agm-demo-db")||{orders:[]}},
@@ -334,10 +414,13 @@ const mock = {
     if(b.action==="create"){
       const same=d.orders.find(o=>!b.force&&o.phone===b.phone&&o.name===b.name&&JSON.stringify(o.items)===JSON.stringify(b.items));
       if(same) return {ok:false,dup:{no:same.no,total:same.total,minutes:1}};
-      const n=b.items.reduce((a,i)=>a+i.qty,0);const ship=shippingFee(n,b.region);
+      const n=b.items.reduce((a,i)=>a+i.qty,0);const pr=priceFor(n,b);
+      if(pr.block) return {ok:false,error:pr.block};
+      const region=b.method==="外送"?"台南市"+b.district:b.method==="自取"?b.market+"夜市":b.region;
       const t=new Date();const pre="AG"+String(t.getMonth()+1).padStart(2,"0")+String(t.getDate()).padStart(2,"0")+"-";
       const seq=d.orders.filter(o=>o.no.startsWith(pre)).length+1;
-      const o={no:pre+String(seq).padStart(3,"0"),status:"待匯款",name:b.name,phone:b.phone.replace(/\D/g,""),region:b.region,items:b.items,n,sub:n*PRICE,ship,total:n*PRICE+ship,last5:"",track:"",eta:"",bind:"a1b2c3"};
+      const o={no:pre+String(seq).padStart(3,"0"),status:b.method==="自取"&&b.pay==="現場付"?"待取貨":"待匯款",name:b.name,phone:b.phone.replace(/\D/g,""),region,items:b.items,n,
+        sub:pr.sub,listSub:pr.listSub,ship:pr.ship,total:pr.total,method:b.method,date:b.date||"",slot:b.slot||"",pay:b.method==="自取"?b.pay:"匯款",last5:"",track:"",eta:"",bind:"a1b2c3"};
       d.orders.push(o);this.save(d);return {ok:true,order:o};
     }
     if(b.action==="report"){
@@ -415,26 +498,76 @@ function renderList(){
 }
 const total=()=>FLAVORS.reduce((a,f)=>a+(qty[f.name]||0),0);
 const region=()=>$("r-island").checked?"離島":"本島";
+const method=()=>(document.querySelector('input[name=method]:checked')||{}).value||"宅配";
+const payWay=()=>$("p-cash").checked?"現場付":"匯款";
+function orderOpts(){
+  const m=method(),pk=($("f-pick").value||"|").split("|");
+  return {method:m,region:region(),district:$("f-district").value,
+    date:m==="外送"?$("f-ddate").value:m==="自取"?pk[0]:"",slot:m==="外送"?$("f-slot").value:"",market:pk[1]||"",pay:m==="自取"?payWay():"匯款"};
+}
+function fillDates(){
+  const keepD=$("f-ddate").value,keepP=$("f-pick").value;
+  const dsel=$("f-ddate"),psel=$("f-pick");dsel.innerHTML='<option value="">請選擇日期</option>';psel.innerHTML='<option value="|">請選擇取貨日期和夜市</option>';
+  const t=new Date();t.setHours(0,0,0,0);
+  for(let i=LEAD_DAYS;i<=BOOK_DAYS;i++){
+    const d=new Date(t);d.setDate(t.getDate()+i);const v=ymd(d),txt=ymdText(v);
+    dsel.add(new Option(txt,v));
+    (PICKUP_SCHEDULE[d.getDay()]||[]).forEach(mk=>psel.add(new Option(`${txt} ${mk}夜市`,v+"|"+mk)));
+  }
+  if(keepD)dsel.value=keepD;if(keepP)psel.value=keepP;fillSlots();
+}
+function fillSlots(){
+  const v=$("f-ddate").value,keep=$("f-slot").value,sel=$("f-slot");sel.innerHTML="";
+  const dow=v?new Date(v+"T00:00").getDay():1,weekend=dow===0||dow===6;
+  sel.add(new Option(weekend?"下午（5 點前）":"下午","下午"));
+  if(!weekend)sel.add(new Option("晚上","晚上"));
+  if(keep&&[...sel.options].some(o=>o.value===keep))sel.value=keep;
+}
+function applyMethod(){
+  const m=method();
+  $("m-home").hidden=m!=="宅配";$("m-deliv").hidden=m!=="外送";$("m-pick").hidden=m!=="自取";
+  $("addr-field").hidden=m==="自取";
+  $("contact-h").textContent=m==="自取"?"取貨人資料":"收件資料";
+  $("l-name").textContent=m==="自取"?"取貨人姓名":"收件人姓名";
+  $("f-addr").placeholder=m==="外送"?"路名＋號＋樓（區域上面選好了）":"縣市＋區＋路＋號＋樓";
+  update();
+}
 function update(){
   FLAVORS.forEach(f=>{const q=qty[f.name]||0;f._out.textContent=q;f._row.classList.toggle("on",q>0);f._m.disabled=q===0;f._p.disabled=!f.available;});
-  const n=total(),ship=shippingFee(n,region()),sub=n*PRICE;
-  $("total").textContent=fmt(sub+ship)+" 元";
-  $("detail").textContent=n?`${n} 瓶 ${fmt(sub)}＋運費 ${ship?fmt(ship):"免運"}${n>12?`（${Math.ceil(n/12)} 箱）`:""}`:"還沒有選口味";
-  const need=12-n;
-  $("nudge").textContent=(n>0&&need>0&&need<=6&&region()==="本島")?`再 ${need} 瓶就免運！`:"";
-  $("submit").disabled=n===0;
+  const n=total(),o=orderOpts(),pr=priceFor(n,o);
+  $("total").textContent=fmt(pr.total)+" 元";
+  let det="還沒有選口味";
+  if(n){
+    if(o.method==="自取")det=`${n} 瓶 自取價 ${fmt(pr.sub)}${pr.discount?`（省 ${fmt(pr.discount)}）`:""}・免運`;
+    else if(o.method==="外送")det=`${n} 瓶 ${fmt(pr.sub)}＋外送費 ${o.district?(pr.ship?fmt(pr.ship):"免"):"選區域後計算"}`;
+    else det=`${n} 瓶 ${fmt(pr.sub)}＋運費 ${pr.ship?fmt(pr.ship):"免運"}${n>12?`（${Math.ceil(n/12)} 箱）`:""}`;
+  }
+  $("detail").textContent=det;
+  const need=12-n;let nudge="";
+  if(pr.block&&n)nudge=pr.block;
+  else if(o.method==="宅配"&&n>0&&need>0&&need<=6&&region()==="本島")nudge=`再 ${need} 瓶就免運！`;
+  else if(o.method==="外送"&&n>=DELIVERY_MIN&&need>0&&need<=6&&o.district)nudge=`再 ${need} 瓶免外送費！`;
+  else if(o.method==="自取"&&n%2===1)nudge="再 1 瓶就湊成 2 瓶 250！";
+  $("nudge").textContent=nudge;
+  $("submit").disabled=n===0||!!pr.block;
   saveDraft();
 }
-function saveDraft(){pendingToken=null;store.set("agm-draft",{qty,region:region(),name:$("f-name").value,phone:$("f-phone").value,addr:$("f-addr").value,note:$("f-note").value});}
+function saveDraft(){pendingToken=null;store.set("agm-draft",{qty,region:region(),method:method(),district:$("f-district").value,pay:payWay(),name:$("f-name").value,phone:$("f-phone").value,addr:$("f-addr").value,note:$("f-note").value});}
 function loadDraft(){const d=store.get("agm-draft");if(!d)return;
   Object.assign(qty,d.qty||{});if(d.region==="離島")$("r-island").checked=true;
+  const mr={"自取":"m-pick-r","外送":"m-deliv-r","宅配":"m-home-r"}[d.method];if(mr)$(mr).checked=true;
+  if(d.district)$("f-district").value=d.district;if(d.pay==="現場付")$("p-cash").checked=true;
   ["name","phone","addr","note"].forEach(k=>{if(d[k])$("f-"+k).value=d[k];});}
 
 function validate(){
   let ok=true;const set=(k,m)=>{$("e-"+k).textContent=m;if(m)ok=false;};
-  set("name",$("f-name").value.trim()?"":"請填收件人姓名");
+  const m=method();
+  set("name",$("f-name").value.trim()?"":(m==="自取"?"請填取貨人姓名":"請填收件人姓名"));
   set("phone",/^09\d{8}$/.test($("f-phone").value.replace(/\D/g,""))?"":"請填 09 開頭的 10 碼手機");
-  set("addr",$("f-addr").value.trim().length>=6?"":"請填完整地址");
+  set("addr",m==="自取"||$("f-addr").value.trim().length>=(m==="外送"?4:6)?"":"請填完整地址");
+  set("district",m!=="外送"||$("f-district").value?"":"請選擇外送區域");
+  set("ddate",m!=="外送"||$("f-ddate").value?"":"請選擇外送日期");
+  set("pick",m!=="自取"||$("f-pick").value!=="|"?"":"請選擇取貨日期和夜市");
   return ok;
 }
 
@@ -452,12 +585,12 @@ let currentOrder=null;
 let pendingToken=null;
 const newToken=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 async function submitOrder(force){
-  if(!validate()){const e=document.querySelector("#form .err:not(:empty)");e&&e.previousElementSibling.focus();toast("收件資料還沒填完整");return;}
+  if(!validate()){const e=document.querySelector("#form .err:not(:empty)");e&&e.previousElementSibling.focus();toast("資料還沒填完整");return;}
   const btn=$("submit");busy(btn,true,"送出中…");
   pendingToken=pendingToken||newToken();
   try{
     const r=await apiPost({action:"create",token:pendingToken,force:!!force,name:$("f-name").value.trim(),phone:$("f-phone").value.replace(/\D/g,""),
-      addr:$("f-addr").value.trim(),note:$("f-note").value.trim(),region:region(),website:$("f-website").value,
+      addr:method()==="自取"?"":$("f-addr").value.trim(),note:$("f-note").value.trim(),...orderOpts(),website:$("f-website").value,
       items:FLAVORS.filter(f=>qty[f.name]>0).map(f=>({name:f.name,qty:qty[f.name]}))});
     if(r&&r.dup){
       $("dup-text").textContent=`收件人、地址和品項都跟 ${r.dup.minutes} 分鐘前的訂單 ${r.dup.no}（應付 ${fmt(r.dup.total)} 元）一樣。如果只是要確認那筆有沒有成功，按「查看那筆訂單」；如果真的要再買一份，按「我要再訂一筆」。`;
@@ -486,8 +619,19 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$("dup").hidden=true
 function showPay(){
   const o=currentOrder;
   $("p-no").textContent=o.no;
-  receipt($("p-receipt"),[...o.items.map(i=>[`${i.name} × ${i.qty}`,fmt(i.qty*PRICE)+" 元"]),
-    [`運費（${o.region}）`,o.ship?fmt(o.ship)+" 元":"免運"]],o.total);
+  const m=o.method||"宅配",listSub=o.listSub||o.n*PRICE;
+  $("p-method").textContent=methodText(o);
+  const rows=o.items.map(i=>[`${i.name} × ${i.qty}`,fmt(i.qty*PRICE)+" 元"]);
+  if(m==="自取"){if(listSub>o.sub)rows.push(["自取優惠（2 瓶 250）","−"+fmt(listSub-o.sub)+" 元"]);rows.push(["夜市自取","免運"]);}
+  else rows.push([m==="外送"?`外送費（${o.region}）`:`運費（${o.region}）`,o.ship?fmt(o.ship)+" 元":(m==="外送"?"免外送費":"免運")]);
+  receipt($("p-receipt"),rows,o.total);
+  const cash=m==="自取"&&o.pay==="現場付";
+  $("p-bank-card").hidden=cash;$("p-report-card").hidden=cash;$("p-cash-card").hidden=!cash;
+  if(cash)$("p-cash-text").textContent=`取貨時付款 ${fmt(o.total)} 元。阿桂嬤已經收到你的訂單，會先幫你備好。`;
+  const n3=cash?"":"③ ";
+  if(m==="自取"){$("p-next-h").textContent=n3+"到夜市取貨";$("p-next-text").textContent=`${ymdText(o.date)} 到${o.region}阿桂嬤攤位，報訂單編號 ${o.no} 或姓名就可以取貨。`;$("p-linebind").textContent="用 LINE 綁定訂單";$("p-line-hint").textContent="綁定後，在阿桂嬤 LINE 輸入「查訂單」就能看進度，有狀況阿桂嬤也比較好聯絡你。";}
+  else if(m==="外送"){$("p-next-h").textContent="③ 等待外送";$("p-next-text").textContent=`對完帳後，阿桂嬤會在 ${ymdText(o.date)} ${o.slot||""}左右外送到府，實際時間會再跟你確認。`;$("p-linebind").textContent="用 LINE 綁定訂單";$("p-line-hint").textContent="綁定後，外送前阿桂嬤可以直接在 LINE 跟你約時間，也能輸入「查訂單」看進度。";}
+  else{$("p-next-h").textContent="③ 等待出貨";$("p-next-text").textContent="對帳完成後約 4 個工作天出貨。";$("p-linebind").textContent="用 LINE 接收出貨通知";$("p-line-hint").innerHTML="按下去會打開阿桂嬤的 LINE，訊息已經幫你填好，<b>直接按傳送</b>就完成綁定。出貨時阿桂嬤會在 LINE 傳黑貓單號給你。";}
   $("p-linebind").href=lineBindUrl(o);$("p-linebind").hidden=!o.bind;
   $("p-amt").textContent=fmt(o.total)+" 元";$("p-amt-copy").dataset.copy=String(o.total);
   $("p-last5").value="";$("e-p-last5").textContent="";$("p-reported").hidden=true;$("p-report").hidden=false;$("p-last5").disabled=false;
@@ -515,7 +659,14 @@ function prefillTrack(){
   const l=store.get("agm-last");
   if(l&&!$("t-no").value){$("t-no").value=l.no;$("t-phone").value=l.phone;}
 }
-const STEPS=["待匯款","待對帳","已收款","已出貨","已送達"];
+function stepsFor(o){
+  const m=o.method||"宅配";
+  if(m==="自取"&&o.pay==="現場付")return [["待取貨","已下單"],["已取貨","已取貨"]];
+  const base=[["待匯款","已下單"],["待對帳","已回報"],["已收款","已收款"]];
+  if(m==="自取")return [...base,["已取貨","已取貨"]];
+  if(m==="外送")return [...base,["已送達","已送達"]];
+  return [...base,["已出貨","已出貨"],["已送達","已送達"]];
+}
 async function lookup(){
   const no=$("t-no").value.trim().toUpperCase(),phone=$("t-phone").value.replace(/\D/g,"");
   if(!no||!/^09\d{8}$/.test(phone)){$("e-track").textContent="請填訂單編號和 10 碼手機";return;}
@@ -531,10 +682,15 @@ function renderResult(){
   const o=viewing;$("t-result").hidden=false;
   $("r-no").textContent=o.no;
   const pill=$("r-status");pill.textContent=o.status;pill.className="status-pill"+(o.status==="已取消"?" cancel":"");
-  const idx=STEPS.indexOf(o.status);
-  [...$("r-timeline").children].forEach((li,i)=>{li.className=(idx>=i?"done":"")+(idx===i?" now":"");});
-  $("r-timeline").hidden=o.status==="已取消";
-  receipt($("r-receipt"),[...o.items.map(s=>[s,""]),[`運費（${o.region}）`,o.ship?fmt(o.ship)+" 元":"免運"]],o.total);
+  const steps=stepsFor(o),idx=steps.findIndex(x=>x[0]===o.status),tl=$("r-timeline");
+  tl.innerHTML="";tl.style.gridTemplateColumns=`repeat(${steps.length},1fr)`;
+  steps.forEach((x,i)=>{const li=document.createElement("li");li.textContent=x[1];li.className=(idx>=i?"done":"")+(idx===i?" now":"");tl.appendChild(li);});
+  tl.hidden=o.status==="已取消";
+  const m=o.method||"宅配";
+  const rows=[[methodText(o),""],...o.items.map(s=>[s,""])];
+  if(m==="自取")rows.push(["夜市自取（2 瓶 250）","免運"]);
+  else rows.push([m==="外送"?`外送費（${o.region}）`:`運費（${o.region}）`,o.ship?fmt(o.ship)+" 元":"免運"]);
+  receipt($("r-receipt"),rows,o.total);
   const shipped=o.status==="已出貨"||o.status==="已送達";
   $("r-ship").hidden=!shipped;
   if(shipped){
@@ -548,14 +704,17 @@ function renderResult(){
   const needReport=o.status==="待匯款";
   $("r-report-card").hidden=!needReport;
   if(needReport){$("r-amt").textContent=fmt(o.total)+" 元";$("r-last5").value="";$("e-r-last5").textContent="";}
+  const when=ymdText(o.date)+(o.slot?" "+o.slot:"");
   const wait={
-    "待對帳":["已收到你的匯款回報","阿桂嬤對完帳會把狀態改成「已收款」，之後約 4 個工作天出貨。"],
-    "已收款":["已確認收款，準備出貨中","約 4 個工作天出貨，出貨後這裡會顯示黑貓託運單號。"],
-    "已送達":["包裹已送達 🎉","請盡快放入冷凍庫保存（可保存 30 天）。要喝前一晚移到冷藏退冰，解凍後 3 天內喝完。謝謝你支持阿桂嬤！"],
+    "待對帳":["已收到你的匯款回報","阿桂嬤對完帳會把狀態改成「已收款」"+(m==="宅配"?"，之後約 4 個工作天出貨。":"。")],
+    "已收款":m==="自取"?["已確認收款",`請在 ${when} 到${o.region}阿桂嬤攤位取貨。`]:m==="外送"?["已確認收款，準備外送",`預計 ${when} 外送到府，實際時間阿桂嬤會再跟你確認。`]:["已確認收款，準備出貨中","約 4 個工作天出貨，出貨後這裡會顯示黑貓託運單號。"],
+    "待取貨":["阿桂嬤幫你備貨中",`請在 ${when} 到${o.region}阿桂嬤攤位取貨，現場付款 ${fmt(o.total)} 元。`],
+    "已取貨":["已取貨，謝謝你支持阿桂嬤 ❤️","冷凍保存 30 天，要喝前一晚移冷藏退冰，解凍後 3 天內喝完。"],
+    "已送達":[m==="外送"?"已送達 🎉":"包裹已送達 🎉","請盡快放入冷凍庫保存（可保存 30 天）。要喝前一晚移到冷藏退冰，解凍後 3 天內喝完。謝謝你支持阿桂嬤！"],
     "已取消":["這筆訂單已取消","有問題請透過 LINE 聯絡阿桂嬤。"]
   }[o.status];
   $("r-wait").hidden=!wait;
-  $("r-line").hidden=!o.bind||o.lineBound||o.status==="已送達"||o.status==="已取消";
+  $("r-line").hidden=!o.bind||o.lineBound||["已送達","已取貨","已取消"].includes(o.status);
   if(o.bind)$("r-linebind").href=lineBindUrl(o);
   if(wait){$("r-wait-title").textContent=wait[0];$("r-wait-text").textContent=wait[1];}
 }
@@ -566,13 +725,16 @@ $("r-report").addEventListener("click",async()=>{
 });
 
 /* ---------- 綁定 ---------- */
-document.querySelectorAll('input[name=region]').forEach(r=>r.addEventListener("change",update));
+document.querySelectorAll('input[name=region],input[name=pay]').forEach(r=>r.addEventListener("change",update));
+document.querySelectorAll('input[name=method]').forEach(r=>r.addEventListener("change",applyMethod));
+["f-district","f-slot","f-pick"].forEach(id=>$(id).addEventListener("change",update));
+$("f-ddate").addEventListener("change",()=>{fillSlots();update();});
 ["f-name","f-phone","f-addr","f-note"].forEach(id=>$(id).addEventListener("input",saveDraft));
 ["p-last5","r-last5"].forEach(id=>$(id).addEventListener("input",e=>last5Clean(e.target)));
 document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(b&&b.dataset.copy)copy(b.dataset.copy,b.previousElementSibling);});
 
 $("demo").hidden=!DEMO;
-loadDraft();renderList();route();loadMenu();
+fillDates();loadDraft();renderList();applyMethod();route();loadMenu();
 </script>
 </body>
 </html>
