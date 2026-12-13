@@ -197,7 +197,7 @@ h2{font-family:var(--f-display);font-weight:900;color:var(--ink-head);font-size:
           <label><input type="radio" name="pay" id="p-transfer" value="匯款" checked>先匯款</label>
           <label><input type="radio" name="pay" id="p-cash" value="現場付">現場付款</label>
         </div>
-        <p class="hint">取貨時到阿桂嬤攤位，報訂單編號或姓名就可以。</p>
+        <p class="hint">當天自取請在<b>下午 2 點前</b>下單。取貨時到阿桂嬤攤位，報訂單編號或姓名就可以。</p>
       </div>
 
       <div class="sub-h" id="contact-h">收件資料</div>
@@ -372,7 +372,8 @@ function shippingFee(n, region){
   return n<=6 ? 200 : 290;
 }
 
-const PICKUP_PAIR=250, DELIVERY_MIN=6, DELIVERY_FREE=12, LEAD_DAYS=1, BOOK_DAYS=21;
+const PICKUP_PAIR=250, DELIVERY_MIN=6, DELIVERY_FREE=12, LEAD_DAYS=1, BOOK_DAYS=21, SAME_DAY_CUTOFF=14;
+const taipeiHour=()=>{try{return Number(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",hour:"numeric",hourCycle:"h23"}).format(new Date()));}catch(e){return new Date().getHours();}};
 const DELIVERY_FEES={"中西區":100,"北區":100,"東區":100,"南區":100,"安平區":100,"永康區":200,"安南區":200,"仁德區":200,"歸仁區":200};
 const PICKUP_SCHEDULE={2:["小北"],4:["花園","新永華"],5:["小北","花園"],6:["花園"],0:["花園","新永華"]};
 const WD="日一二三四五六";
@@ -509,10 +510,11 @@ function fillDates(){
   const keepD=$("f-ddate").value,keepP=$("f-pick").value;
   const dsel=$("f-ddate"),psel=$("f-pick");dsel.innerHTML='<option value="">請選擇日期</option>';psel.innerHTML='<option value="|">請選擇取貨日期和夜市</option>';
   const t=new Date();t.setHours(0,0,0,0);
-  for(let i=LEAD_DAYS;i<=BOOK_DAYS;i++){
+  const sameDayOk=taipeiHour()<SAME_DAY_CUTOFF;
+  for(let i=0;i<=BOOK_DAYS;i++){
     const d=new Date(t);d.setDate(t.getDate()+i);const v=ymd(d),txt=ymdText(v);
-    dsel.add(new Option(txt,v));
-    (PICKUP_SCHEDULE[d.getDay()]||[]).forEach(mk=>psel.add(new Option(`${txt} ${mk}夜市`,v+"|"+mk)));
+    if(i>=LEAD_DAYS)dsel.add(new Option(txt,v));
+    if(i>0||sameDayOk)(PICKUP_SCHEDULE[d.getDay()]||[]).forEach(mk=>psel.add(new Option(`${i===0?"今天 ":""}${txt} ${mk}夜市`,v+"|"+mk)));
   }
   if(keepD)dsel.value=keepD;if(keepP)psel.value=keepP;fillSlots();
 }
